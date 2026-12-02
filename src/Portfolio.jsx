@@ -129,7 +129,7 @@ function StackIcon({ name }) {
   const simpleIconsMap = {
     React: siReact,
     TypeScript: siTypescript,
-    "JavaScript (ES6+)": siJavascript,
+    "JavaScript": siJavascript,
     "Tailwind CSS": siTailwindcss,
     Vite: siVite,
     "TanStack Router": siReact,
