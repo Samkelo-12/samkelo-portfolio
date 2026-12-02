@@ -17,9 +17,28 @@ import {
   Server,
   X,
   Send,
-  User,
-  Download,
+  Route,
+  ShieldCheck,
+  Table2,
+  Globe,
+  Coffee,
+  AppWindow,
+  SquareTerminal,
+  PenTool,
 } from "lucide-react";
+import {
+  siReact,
+  siTypescript,
+  siJavascript,
+  siTailwindcss,
+  siVite,
+  siSupabase,
+  siPython,
+  siAndroidstudio,
+  siGit,
+  siGithub,
+  siNetlify,
+} from "simple-icons";
 
 const DEVELOPER_INFO = {
   name: "Samkelo Mazibuko",
@@ -30,10 +49,7 @@ const DEVELOPER_INFO = {
   email: "samkelorah@gmail.com",
   phoneDisplay: "069 887 2436",
   whatsappNumber: "27698872436",
-  availability: "Available for freelance websites, web apps & custom software",
-  // Put your CV PDF in /public and set the path here (e.g. "/Samkelo-Mazibuko-CV.pdf").
-  // The "Download CV" button only appears once this is filled in.
-  cvUrl: "",
+  availability: "Open for freelance builds & collaborations",
 };
 
 const PROJECTS = [
@@ -47,12 +63,12 @@ const PROJECTS = [
     liveUrl: "https://github.com/Samkelo-12/704-eatery-yard",
     repoUrl: "https://github.com/Samkelo-12/704-eatery-yard",
     summary:
-      "A flame-grill and shisanyama restaurant ordering web application featuring interactive weight and portion pricing, a live kitchen queue, owner stock controls, and online order dispatch.",
+      "Ordering app for a flame-grill and shisanyama spot in Bruntville, with portion and weight pricing, kitchen order tracking, stock toggles, and WhatsApp order summaries.",
     highlights: [
-      "Custom Flame Grill & Charcoal UI built with React, Vite & Tailwind CSS",
-      "Dynamic portion & weight selectors (Fried Chips sizes & Shisanyama weight pricing)",
-      "Multi-role system views: Customer Ordering, Kitchen Queue & Owner Dashboard",
-      "Direct WhatsApp receipt dispatch & table reservation flow",
+      "Flame Grill & Charcoal interface built with React, Vite & Tailwind CSS",
+      "Portion and weight selectors for chips sizes and shisanyama cuts",
+      "Separate views for customers, kitchen staff, and the owner",
+      "WhatsApp order messages and table booking flow",
     ],
     stack: ["React", "Vite", "Tailwind CSS", "Supabase"],
   },
@@ -66,12 +82,12 @@ const PROJECTS = [
     liveUrl: "https://github.com/Samkelo-12",
     repoUrl: "https://github.com/Samkelo-12",
     summary:
-      "A digital student card, student transport application portal, class timetable and attendance recording and tracking system engineered for Walter Sisulu University.",
+      "Student card, transport application, timetable, and attendance tracking system built around Walter Sisulu University programmes and staff review workflows.",
     highlights: [
-      "Type-safe form validation and cascading programme filters using Zod & TanStack Router",
-      "Document upload previews and real-time application status tracking",
-      "Administrative verification dashboard powered by Supabase",
-      "Designed around Jakob Nielsen's usability heuristics for clarity and speed",
+      "Cascading programme selection and schema checks with Zod & TanStack Router",
+      "Document previews and application status tracking",
+      "Admin review interface backed by Supabase",
+      "Structured for clear navigation and everyday student use",
     ],
     stack: ["TypeScript", "React", "TanStack Router", "Supabase"],
   },
@@ -85,58 +101,115 @@ const PROJECTS = [
     liveUrl: "https://github.com/Samkelo-12",
     repoUrl: "https://github.com/Samkelo-12",
     summary:
-      "A high-contrast black-and-gold barbershop website with tabbed service menus, haircut lookbook galleries, and direct appointment booking deployed via GitHub and Netlify.",
+      "Dark and gold barbershop site with tabbed service sections, haircut photos, and booking details, wired up with Git and Netlify.",
     highlights: [
-      "Clean multi-tab navigation architecture over single long-scroll pages",
-      "Responsive service pricing cards, gallery showcase & location details",
-      "Automated CI/CD deployment pipeline via GitHub and Netlify",
+      "Tabbed navigation instead of a single long page",
+      "Service list, gallery grid, and shop location info",
+      "Pushed from GitHub with automatic Netlify builds",
     ],
     stack: ["React", "Vite", "Tailwind CSS", "Netlify"],
   },
 ];
+
+function SimpleIconBadge({ icon }) {
+  if (!icon?.path) return null;
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill={`#${icon.hex}`}
+      aria-hidden="true"
+      className="h-4 w-4 shrink-0"
+    >
+      <path d={icon.path} />
+    </svg>
+  );
+}
+
+function StackIcon({ name }) {
+  const simpleIconsMap = {
+    React: siReact,
+    TypeScript: siTypescript,
+    "JavaScript (ES6+)": siJavascript,
+    "Tailwind CSS": siTailwindcss,
+    Vite: siVite,
+    "TanStack Router": siReact,
+    "Supabase (Postgres & Auth)": siSupabase,
+    Python: siPython,
+    "Android Studio": siAndroidstudio,
+    "Git & GitHub": siGithub,
+    "Netlify CI/CD": siNetlify,
+  };
+
+  if (name === "Git & GitHub" && siGit?.path) {
+    return <SimpleIconBadge icon={siGit} />;
+  }
+
+  if (simpleIconsMap[name]?.path) {
+    return <SimpleIconBadge icon={simpleIconsMap[name]} />;
+  }
+
+  const fallbackMap = {
+    "TanStack Router": { Icon: Route, color: "text-lime-300" },
+    "Zod Validation": { Icon: ShieldCheck, color: "text-indigo-400" },
+    "SQL & Relational Modeling": { Icon: Table2, color: "text-cyan-300" },
+    "REST APIs": { Icon: Globe, color: "text-sky-300" },
+    Java: { Icon: Coffee, color: "text-orange-400" },
+    "C# / Windows Forms": { Icon: AppWindow, color: "text-violet-400" },
+    "Responsive PWA Design": { Icon: Monitor, color: "text-zinc-200" },
+    "PowerShell & CLI": { Icon: SquareTerminal, color: "text-slate-300" },
+    "UI Prototyping & Asset Prep": { Icon: PenTool, color: "text-pink-400" },
+  };
+
+  const fallback = fallbackMap[name] || {
+    Icon: Cpu,
+    color: "text-emerald-400",
+  };
+  const FallbackIcon = fallback.Icon;
+  return <FallbackIcon className={`h-4 w-4 shrink-0 ${fallback.color}`} />;
+}
 
 const TECH_STACK = [
   {
     group: "Frontend & Web",
     icon: Code2,
     items: [
-      { name: "React", level: "Core" },
-      { name: "TypeScript", level: "Core" },
-      { name: "JavaScript (ES6+)", level: "Core" },
-      { name: "Tailwind CSS", level: "Core" },
-      { name: "Vite", level: "Core" },
-      { name: "TanStack Router", level: "Proficient" },
+      { name: "React"},
+      { name: "TypeScript"},
+      { name: "JavaScript" },
+      { name: "Tailwind CSS"},
+      { name: "Vite"},
+      { name: "TanStack Router"},
     ],
   },
   {
     group: "Backend, Data & Auth",
     icon: Database,
     items: [
-      { name: "Supabase (Postgres & Auth)", level: "Core" },
-      { name: "Zod Validation", level: "Proficient" },
-      { name: "SQL & Relational Modeling", level: "Proficient" },
-      { name: "Python", level: "Proficient" },
-      { name: "REST APIs", level: "Core" },
+      { name: "Supabase (Postgres & Auth)"},
+      { name: "Zod Validation"},
+      { name: "SQL & Relational Modeling"},
+      { name: "Python"},
+      { name: "REST APIs"},
     ],
   },
   {
     group: "Desktop & Mobile",
     icon: Monitor,
     items: [
-      { name: "Java", level: "Proficient" },
-      { name: "C# / Windows Forms", level: "Proficient" },
-      { name: "Android Studio", level: "Proficient" },
-      { name: "Responsive PWA Design", level: "Core" },
+      { name: "Java"},
+      { name: "C# / Windows Forms"},
+      { name: "Android Studio"},
+      { name: "PWA Design"},
     ],
   },
   {
     group: "DevOps & Workflow",
     icon: Server,
     items: [
-      { name: "Git & GitHub", level: "Core" },
-      { name: "Netlify CI/CD", level: "Core" },
-      { name: "PowerShell & CLI", level: "Core" },
-      { name: "UI Prototyping & Asset Prep", level: "Proficient" },
+      { name: "Git & GitHub"},
+      { name: "Netlify CI/CD"},
+      { name: "PowerShell & CLI"},
+      { name: "UI Prototyping & Asset Prep"},
     ],
   },
 ];
@@ -259,7 +332,7 @@ function ProjectThumbnail({ project }) {
       </div>
       <div>
         <div className="font-mono text-xs uppercase tracking-widest opacity-75">
-          // {project.id}
+          {project.id}
         </div>
         <div className="mt-1 text-lg font-bold text-white">{project.title}</div>
       </div>
@@ -277,7 +350,6 @@ export default function Portfolio() {
     message: "",
   });
 
-  // Automatically highlight the active section in the top nav as the user scrolls
   useEffect(() => {
     const sectionIds = ["overview", "projects", "stack", "contact"];
     const handleScroll = () => {
@@ -299,7 +371,6 @@ export default function Portfolio() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // Close the project modal with Escape and lock page scroll while it is open
   useEffect(() => {
     if (!selectedProject) return;
     const onKey = (e) => {
@@ -335,13 +406,11 @@ export default function Portfolio() {
   const handleWhatsAppInquiry = (e) => {
     e.preventDefault();
     const text = [
-      "Hi Samkelo! I visited your developer portfolio.",
+      "Hi Samkelo! I came across your portfolio.",
       "",
-      `*Name:* ${contactForm.name || "Prospective Client"}`,
-      `*Project Type:* ${contactForm.projectType}`,
-      `*Details:* ${
-        contactForm.message || "I would like to discuss a project."
-      }`,
+      `Name: ${contactForm.name || "Visitor"}`,
+      `Project: ${contactForm.projectType}`,
+      `Message: ${contactForm.message || "Let's chat about a project."}`,
     ].join("\n");
     window.open(
       `https://wa.me/${DEVELOPER_INFO.whatsappNumber}?text=${encodeURIComponent(
@@ -361,7 +430,6 @@ export default function Portfolio() {
 
   return (
     <div className="min-h-screen bg-[#090b10] text-zinc-100 selection:bg-emerald-500/30 selection:text-emerald-200 flex flex-col">
-      {/* Top Developer Navigation Bar */}
       <header className="sticky top-0 z-40 border-b border-zinc-800/80 bg-[#090b10]/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
           <button
@@ -369,7 +437,7 @@ export default function Portfolio() {
             aria-label="Back to top"
             className="flex items-center gap-2.5 text-left group cursor-pointer"
           >
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-400 transition group-hover:border-emerald-400">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-700/80 bg-zinc-900 text-emerald-400 transition group-hover:border-emerald-400/70">
               <Terminal className="h-4 w-4" />
             </div>
             <div>
@@ -377,12 +445,11 @@ export default function Portfolio() {
                 {DEVELOPER_INFO.name}
               </div>
               <div className="hidden text-[11px] text-zinc-400 sm:block">
-                {DEVELOPER_INFO.role}
+                {DEVELOPER_INFO.location}
               </div>
             </div>
           </button>
 
-          {/* Smooth-Scroll Section Menu */}
           <nav className="flex items-center gap-1 rounded-xl border border-zinc-800 bg-zinc-900/80 p-1">
             {navItems.map((tab) => {
               const Icon = tab.icon;
@@ -395,7 +462,7 @@ export default function Portfolio() {
                   aria-current={isActive ? "true" : undefined}
                   className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs sm:text-sm font-medium transition cursor-pointer ${
                     isActive
-                      ? "bg-emerald-500 text-zinc-950 font-semibold shadow-sm"
+                      ? "bg-emerald-500 text-zinc-950 font-semibold"
                       : "text-zinc-400 hover:bg-zinc-800/80 hover:text-zinc-100"
                   }`}
                 >
@@ -406,12 +473,11 @@ export default function Portfolio() {
             })}
           </nav>
 
-          {/* Quick GitHub Link */}
           <a
             href={DEVELOPER_INFO.githubUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="hidden md:inline-flex items-center gap-2 rounded-lg border border-zinc-800 bg-zinc-900/90 px-3 py-1.5 font-mono text-xs text-zinc-300 transition hover:border-emerald-500/50 hover:text-emerald-300"
+            className="hidden md:inline-flex items-center gap-2 rounded-lg border border-zinc-800 bg-zinc-900/90 px-3 py-1.5 font-mono text-xs text-zinc-300 transition hover:border-zinc-600 hover:text-white"
           >
             <GitBranch className="h-3.5 w-3.5 text-emerald-400" />
             <span>@{DEVELOPER_INFO.githubUsername}</span>
@@ -419,9 +485,7 @@ export default function Portfolio() {
         </div>
       </header>
 
-      {/* Main Scrollable Content Area */}
       <main className="flex-1">
-        {/* SECTION 1: OVERVIEW (With Dynamic Binary Code Background) */}
         <section
           id="overview"
           className="relative scroll-mt-24 overflow-hidden border-b border-zinc-800/70"
@@ -430,144 +494,139 @@ export default function Portfolio() {
 
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(9,11,16,0.32)_0%,rgba(9,11,16,0.78)_88%)]"
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(9,11,16,0.34)_0%,rgba(9,11,16,0.8)_88%)]"
           />
 
           <div className="relative z-10 mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
             <div className="max-w-3xl">
-              <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-zinc-950/80 px-3.5 py-1.5 font-mono text-xs text-emerald-400 backdrop-blur-sm">
-                <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+              <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-zinc-700/80 bg-zinc-950/85 px-3.5 py-1.5 font-mono text-xs text-zinc-300 backdrop-blur-sm">
+                <span className="h-2 w-2 rounded-full bg-emerald-400" />
                 <span>{DEVELOPER_INFO.availability}</span>
               </div>
 
               <h1 className="text-3xl font-bold tracking-tight text-white sm:text-5xl lg:text-6xl leading-tight">
-                Hi, I&apos;m{" "}
-                <span className="text-emerald-400">{DEVELOPER_INFO.name}</span>.
-                <span className="mt-2 block text-zinc-300 text-2xl sm:text-4xl font-semibold">
-                  I build fast, efficient, user centered web, mobile &amp; desktop software.
+                {DEVELOPER_INFO.name}
+                <span className="mt-2 block text-zinc-300 text-xl sm:text-3xl font-medium">
+                  Web, mobile &amp; desktop software developer in East London.
                 </span>
               </h1>
 
               <p className="mt-6 max-w-2xl text-base leading-relaxed text-zinc-300 sm:text-lg">
-                Based in {DEVELOPER_INFO.location}, I engineer high-performance
-                web, mobile, and desktop software that turns real-world ideas
-                into production-ready products—from restaurant ordering
-                systems and university portals to custom Windows tools, powered
-                by <span className="font-medium text-emerald-400">React</span>,{" "}
-                <span className="font-medium text-emerald-400">TypeScript</span>
-                ,{" "}
-                <span className="font-medium text-emerald-400">
-                  Tailwind CSS
-                </span>
-                , and{" "}
-                <span className="font-medium text-emerald-400">Supabase</span>.
+                I build practical websites, ordering apps, student tools, and
+                desktop utilities—mostly with{" "}
+                <span className="text-white font-medium">React</span>,{" "}
+                <span className="text-white font-medium">TypeScript</span>,{" "}
+                <span className="text-white font-medium">Tailwind CSS</span>, and{" "}
+                <span className="text-white font-medium">Supabase</span>—focused
+                on clean interfaces and dependable workflows.
               </p>
 
-              {/* Primary CTA Buttons */}
               <div className="mt-8 flex flex-wrap items-center gap-3.5">
                 <button
                   onClick={() => scrollToSection("projects")}
                   className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-5 py-3 text-sm font-semibold text-zinc-950 transition hover:bg-emerald-400 cursor-pointer"
                 >
                   <FolderGit2 className="h-4 w-4" />
-                  <span>Explore Projects</span>
+                  <span>See Projects</span>
                   <ChevronRight className="h-4 w-4" />
                 </button>
 
                 <button
                   onClick={() => scrollToSection("contact")}
-                  className="inline-flex items-center gap-2 rounded-xl border border-zinc-700 bg-zinc-950/80 px-5 py-3 text-sm font-medium text-zinc-100 backdrop-blur-sm transition hover:border-emerald-500/60 hover:text-emerald-300 cursor-pointer"
+                  className="inline-flex items-center gap-2 rounded-xl border border-zinc-700 bg-zinc-950/85 px-5 py-3 text-sm font-medium text-zinc-100 backdrop-blur-sm transition hover:border-zinc-500 cursor-pointer"
                 >
                   <MessageSquare className="h-4 w-4 text-emerald-400" />
-                  <span>Start a Project</span>
+                  <span>Get in Touch</span>
                 </button>
 
                 <a
                   href={DEVELOPER_INFO.githubUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-xl border border-zinc-800 bg-zinc-900/80 px-4 py-3 font-mono text-xs text-zinc-300 transition hover:border-zinc-600 hover:text-white"
+                  className="inline-flex items-center gap-2 rounded-xl border border-zinc-800 bg-zinc-900/85 px-4 py-3 font-mono text-xs text-zinc-300 transition hover:border-zinc-600 hover:text-white"
                 >
-                  <GitBranch className="h-4 w-4" />
+                  <GitBranch className="h-4 w-4 text-emerald-400" />
                   <span>github.com/{DEVELOPER_INFO.githubUsername}</span>
                 </a>
               </div>
             </div>
 
-            {/* Developer Terminal Quick-Stats Card */}
             <div className="mt-14 grid gap-4 sm:grid-cols-3">
               <div className="rounded-2xl border border-zinc-800/90 bg-zinc-950/85 p-5 backdrop-blur-md">
-                <div className="font-mono text-xs text-emerald-400">
-                  WEB &amp; FULL-STACK
+                <div className="font-mono text-xs text-zinc-400">
+                  Web &amp; Databases
                 </div>
-                <div className="mt-2 text-base font-semibold text-white">
+                <div className="mt-1.5 text-base font-semibold text-white">
                   React, TypeScript &amp; Supabase
                 </div>
                 <p className="mt-1.5 text-sm text-zinc-400">
-                  Web apps with real-time databases, authentication,
-                  and responsive Tailwind UIs.
+                  Interactive frontends paired with Postgres tables, auth, and
+                  responsive layouts.
                 </p>
               </div>
 
               <div className="rounded-2xl border border-zinc-800/90 bg-zinc-950/85 p-5 backdrop-blur-md">
-                <div className="font-mono text-xs text-emerald-400">
-                  DESKTOP &amp; MOBILE
+                <div className="font-mono text-xs text-zinc-400">
+                  Desktop &amp; Mobile
                 </div>
-                <div className="mt-2 text-base font-semibold text-white">
+                <div className="mt-1.5 text-base font-semibold text-white">
                   Java, C# WinForms &amp; Android
                 </div>
                 <p className="mt-1.5 text-sm text-zinc-400">
-                  Structured desktop systems and mobile builds tailored to real
-                  operational workflows.
+                  Desktop forms and mobile screens built around everyday tasks.
                 </p>
               </div>
 
               <div className="rounded-2xl border border-zinc-800/90 bg-zinc-950/85 p-5 backdrop-blur-md">
-                <div className="font-mono text-xs text-emerald-400">
-                  DEPLOYMENT &amp; CI/CD
+                <div className="font-mono text-xs text-zinc-400">
+                  Shipping &amp; Hosting
                 </div>
-                <div className="mt-2 text-base font-semibold text-white">
-                  GitHub + Netlify Pipelines
+                <div className="mt-1.5 text-base font-semibold text-white">
+                  GitHub &amp; Netlify
                 </div>
                 <p className="mt-1.5 text-sm text-zinc-400">
-                  Clean version control and automated builds that deploy straight from GitHub to Netlify.
+                  Versioned commits and straightforward deploys straight to the
+                  web.
                 </p>
               </div>
             </div>
           </div>
         </section>
-        {/* SECTION 2: FEATURED PROJECTS SHOWCASE */}
+
         <section
           id="projects"
           className="scroll-mt-24 border-b border-zinc-800/70"
         >
           <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-            <div className="mx-auto max-w-2xl text-center">
+            <div className="max-w-2xl">
               <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
-                Featured Projects
+                Projects
               </h2>
-              <p className="mt-3 text-sm leading-relaxed text-zinc-400 sm:text-base">
-                Check out some of my recent work that demonstrates my skills and
-                approach to problem-solving.
+              <p className="mt-2.5 text-sm leading-relaxed text-zinc-400 sm:text-base">
+                A few things I&apos;ve been building and iterating on recently.
               </p>
             </div>
 
-            <div className="mt-12 grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-10 grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
               {PROJECTS.map((project) => (
                 <article
                   key={project.id}
                   onClick={() => setSelectedProject(project)}
-                  className="group flex flex-col overflow-hidden rounded-2xl border border-zinc-800/90 bg-[#12151e] transition duration-300 hover:-translate-y-1 hover:border-emerald-500/50 hover:shadow-xl hover:shadow-emerald-950/20 cursor-pointer"
+                  className="group flex flex-col overflow-hidden rounded-2xl border border-zinc-800/90 bg-[#12151e] transition duration-300 hover:-translate-y-1 hover:border-zinc-600 cursor-pointer"
                 >
                   <ProjectThumbnail project={project} />
 
                   <div className="flex flex-1 flex-col justify-between p-6">
                     <div>
-                      <h3 className="text-xl font-bold text-white transition group-hover:text-emerald-400">
+                      <div className="flex items-center justify-between gap-2 text-xs font-mono text-zinc-400">
+                        <span>{project.category}</span>
+                        <span>{project.status}</span>
+                      </div>
+                      <h3 className="mt-2 text-xl font-bold text-white transition group-hover:text-emerald-400">
                         {project.title}
                       </h3>
 
-                      <p className="mt-3 text-sm leading-relaxed text-zinc-400 line-clamp-4">
+                      <p className="mt-2.5 text-sm leading-relaxed text-zinc-400 line-clamp-4">
                         {project.summary}
                       </p>
                     </div>
@@ -592,9 +651,9 @@ export default function Portfolio() {
                             e.stopPropagation();
                             setSelectedProject(project);
                           }}
-                          className="inline-flex items-center gap-1 font-medium text-emerald-400 hover:text-emerald-300 group-hover:text-emerald-300 cursor-pointer"
+                          className="inline-flex items-center gap-1 font-medium text-emerald-400 hover:text-emerald-300 cursor-pointer"
                         >
-                          <span>View Details</span>
+                          <span>Details</span>
                           <ChevronRight className="h-3.5 w-3.5" />
                         </button>
 
@@ -606,7 +665,7 @@ export default function Portfolio() {
                           className="inline-flex items-center gap-1 font-mono text-zinc-400 hover:text-white"
                         >
                           <GitBranch className="h-3.5 w-3.5" />
-                          <span>GitHub</span>
+                          <span>Repo</span>
                         </a>
                       </div>
                     </div>
@@ -617,36 +676,31 @@ export default function Portfolio() {
           </div>
         </section>
 
-        {/* SECTION 3: TECH STACK */}
         <section
           id="stack"
           className="scroll-mt-24 border-b border-zinc-800/70"
         >
           <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
             <div className="border-b border-zinc-800 pb-6">
-              <div className="font-mono text-xs uppercase tracking-wider text-emerald-400">
-              Tools &amp; Architecture
-              </div>
-              <h2 className="mt-1 text-2xl font-bold text-white sm:text-3xl">
-                Technical Stack
+              <h2 className="text-2xl font-bold text-white sm:text-3xl">
+                Tools &amp; Stack
               </h2>
               <p className="mt-2 max-w-2xl text-sm text-zinc-400">
-                Languages, frameworks, and deployment tools I use to take ideas
-                from local prototypes to live production systems.
+                Languages, frameworks, and tools I work with day to day.
               </p>
             </div>
 
             <div className="mt-8 grid gap-6 sm:grid-cols-2">
               {TECH_STACK.map((category) => {
-                const Icon = category.icon;
+                const GroupIcon = category.icon;
                 return (
                   <div
                     key={category.group}
                     className="rounded-2xl border border-zinc-800 bg-zinc-900/50 p-6"
                   >
                     <div className="flex items-center gap-2.5">
-                      <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-400">
-                        <Icon className="h-4 w-4" />
+                      <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-700/80 bg-zinc-950 text-emerald-400">
+                        <GroupIcon className="h-4 w-4" />
                       </div>
                       <h3 className="text-lg font-semibold text-white">
                         {category.group}
@@ -657,12 +711,15 @@ export default function Portfolio() {
                       {category.items.map((skill) => (
                         <div
                           key={skill.name}
-                          className="flex items-center justify-between rounded-xl border border-zinc-800/90 bg-zinc-950 px-3.5 py-2.5"
+                          className="flex items-center justify-between gap-2 rounded-xl border border-zinc-800/90 bg-zinc-950 px-3.5 py-2.5"
                         >
-                          <span className="text-sm font-medium text-zinc-200">
-                            {skill.name}
-                          </span>
-                          <span className="font-mono text-[11px] text-emerald-400">
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <StackIcon name={skill.name} />
+                            <span className="text-sm font-medium text-zinc-200 truncate">
+                              {skill.name}
+                            </span>
+                          </div>
+                          <span className="shrink-0 font-mono text-[11px] text-zinc-400">
                             {skill.level}
                           </span>
                         </div>
@@ -675,37 +732,36 @@ export default function Portfolio() {
           </div>
         </section>
 
-        {/* SECTION 4: CONTACT */}
         <section id="contact" className="scroll-mt-24">
           <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
             <div className="border-b border-zinc-800 pb-6">
-              <div className="font-mono text-xs uppercase tracking-wider text-emerald-400">
-                Get In Touch
-              </div>
-              <h2 className="mt-1 text-2xl font-bold text-white sm:text-3xl">
-                Let&apos;s Build Something Solid
+              <h2 className="text-2xl font-bold text-white sm:text-3xl">
+                Contact
               </h2>
               <p className="mt-2 max-w-2xl text-sm text-zinc-400">
-                Need a business website, custom ordering platform, or software
-                prototype? Reach out directly via WhatsApp, email, or GitHub.
+                Have a project in mind or want to talk through an idea? Reach
+                out directly by WhatsApp, email, or GitHub.
               </p>
             </div>
 
             <div className="mt-8 grid gap-8 lg:grid-cols-5">
-              {/* Direct Contact Cards */}
               <div className="space-y-4 lg:col-span-2">
-                {/* WhatsApp / Phone */}
                 <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-5">
                   <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2.5 text-emerald-400">
-                      <Phone className="h-4 w-4" />
-                      <span className="font-mono text-xs uppercase">
-                        Phone &amp; WhatsApp
+                    <div className="flex items-center gap-2 text-zinc-300">
+                      <Phone className="h-4 w-4 text-emerald-400" />
+                      <span className="font-mono text-xs">
+                        Phone / WhatsApp
                       </span>
                     </div>
                     <button
-                      onClick={() => handleCopy(DEVELOPER_INFO.phoneDisplay.replace(/\s/g, ""), "phone")}
-                      className="inline-flex items-center gap-1 rounded-md border border-zinc-700 bg-zinc-950 px-2 py-1 font-mono text-[11px] text-zinc-300 hover:border-emerald-500/50 cursor-pointer"
+                      onClick={() =>
+                        handleCopy(
+                          DEVELOPER_INFO.phoneDisplay.replace(/\s/g, ""),
+                          "phone"
+                        )
+                      }
+                      className="inline-flex items-center gap-1 rounded-md border border-zinc-700 bg-zinc-950 px-2 py-1 font-mono text-[11px] text-zinc-300 hover:border-zinc-500 cursor-pointer"
                     >
                       {copiedField === "phone" ? (
                         <>
@@ -730,21 +786,20 @@ export default function Portfolio() {
                     className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-emerald-400 hover:text-emerald-300"
                   >
                     <MessageSquare className="h-3.5 w-3.5" />
-                    <span>Message on WhatsApp</span>
+                    <span>Open WhatsApp</span>
                     <ExternalLink className="h-3 w-3" />
                   </a>
                 </div>
 
-                {/* Email */}
                 <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-5">
                   <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2.5 text-emerald-400">
-                      <Mail className="h-4 w-4" />
-                      <span className="font-mono text-xs uppercase">Email</span>
+                    <div className="flex items-center gap-2 text-zinc-300">
+                      <Mail className="h-4 w-4 text-emerald-400" />
+                      <span className="font-mono text-xs">Email</span>
                     </div>
                     <button
                       onClick={() => handleCopy(DEVELOPER_INFO.email, "email")}
-                      className="inline-flex items-center gap-1 rounded-md border border-zinc-700 bg-zinc-950 px-2 py-1 font-mono text-[11px] text-zinc-300 hover:border-emerald-500/50 cursor-pointer"
+                      className="inline-flex items-center gap-1 rounded-md border border-zinc-700 bg-zinc-950 px-2 py-1 font-mono text-[11px] text-zinc-300 hover:border-zinc-500 cursor-pointer"
                     >
                       {copiedField === "email" ? (
                         <>
@@ -759,23 +814,22 @@ export default function Portfolio() {
                       )}
                     </button>
                   </div>
-                  <div className="mt-2 font-mono text-base font-semibold text-white break-all">
+                  <div className="mt-2 break-all font-mono text-base font-semibold text-white">
                     {DEVELOPER_INFO.email}
                   </div>
                   <a
                     href={`mailto:${DEVELOPER_INFO.email}`}
                     className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-emerald-400 hover:text-emerald-300"
                   >
-                    <span>Send direct email</span>
+                    <span>Send email</span>
                     <ExternalLink className="h-3 w-3" />
                   </a>
                 </div>
 
-                {/* GitHub */}
                 <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-5">
-                  <div className="flex items-center gap-2.5 text-emerald-400">
-                    <GitBranch className="h-4 w-4" />
-                    <span className="font-mono text-xs uppercase">GitHub</span>
+                  <div className="flex items-center gap-2 text-zinc-300">
+                    <GitBranch className="h-4 w-4 text-emerald-400" />
+                    <span className="font-mono text-xs">GitHub</span>
                   </div>
                   <div className="mt-2 font-mono text-base font-semibold text-white">
                     github.com/{DEVELOPER_INFO.githubUsername}
@@ -786,33 +840,32 @@ export default function Portfolio() {
                     rel="noopener noreferrer"
                     className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-emerald-400 hover:text-emerald-300"
                   >
-                    <span>View profile &amp; commits</span>
+                    <span>See repositories</span>
                     <ExternalLink className="h-3 w-3" />
                   </a>
                 </div>
               </div>
 
-              {/* Quick WhatsApp Project Brief Form */}
               <form
                 onSubmit={handleWhatsAppInquiry}
-                className="rounded-2xl border border-zinc-800 bg-zinc-900/50 p-6 lg:col-span-3 space-y-4"
+                className="space-y-4 rounded-2xl border border-zinc-800 bg-zinc-900/50 p-6 lg:col-span-3"
               >
-                <div className="font-mono text-xs text-emerald-400">
-                  Instant WhatsApp Brief
-                </div>
                 <h3 className="text-lg font-semibold text-white">
-                  Send a Quick Project Message
+                  Send a Note on WhatsApp
                 </h3>
 
                 <div>
-                  <label htmlFor="contact-name" className="block text-xs font-medium text-zinc-400 mb-1.5">
-                    Your Name or Business
+                  <label
+                    htmlFor="contact-name"
+                    className="mb-1.5 block text-xs font-medium text-zinc-400"
+                  >
+                    Your Name
                   </label>
                   <input
                     id="contact-name"
                     type="text"
                     required
-                    placeholder="e.g. Thabo · Local Cafe"
+                    placeholder="e.g. Nomsa"
                     value={contactForm.name}
                     onChange={(e) =>
                       setContactForm({ ...contactForm, name: e.target.value })
@@ -822,8 +875,11 @@ export default function Portfolio() {
                 </div>
 
                 <div>
-                  <label htmlFor="contact-type" className="block text-xs font-medium text-zinc-400 mb-1.5">
-                    What do you need built?
+                  <label
+                    htmlFor="contact-type"
+                    className="mb-1.5 block text-xs font-medium text-zinc-400"
+                  >
+                    Kind of Work
                   </label>
                   <select
                     id="contact-type"
@@ -837,22 +893,25 @@ export default function Portfolio() {
                     className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 text-sm text-white focus:border-emerald-500 focus:outline-none"
                   >
                     <option>Business Website</option>
-                    <option>Restaurant / Store Ordering Web App</option>
-                    <option>Custom Web Portal / Dashboard</option>
-                    <option>Desktop or Mobile Application</option>
+                    <option>Restaurant / Store Ordering App</option>
+                    <option>Web Portal or Dashboard</option>
+                    <option>Desktop or Mobile App</option>
                     <option>Other</option>
                   </select>
                 </div>
 
                 <div>
-                  <label htmlFor="contact-message" className="block text-xs font-medium text-zinc-400 mb-1.5">
-                    Project Details
+                  <label
+                    htmlFor="contact-message"
+                    className="mb-1.5 block text-xs font-medium text-zinc-400"
+                  >
+                    What are you looking to build?
                   </label>
                   <textarea
                     id="contact-message"
                     rows={4}
                     required
-                    placeholder="Tell me briefly about your goals, timeline, or features..."
+                    placeholder="A quick note on what you need and rough timing..."
                     value={contactForm.message}
                     onChange={(e) =>
                       setContactForm({
@@ -869,7 +928,7 @@ export default function Portfolio() {
                   className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-5 py-3 text-sm font-semibold text-zinc-950 transition hover:bg-emerald-400 cursor-pointer"
                 >
                   <Send className="h-4 w-4" />
-                  <span>Send via WhatsApp ({DEVELOPER_INFO.phoneDisplay})</span>
+                  <span>Message {DEVELOPER_INFO.phoneDisplay}</span>
                 </button>
               </form>
             </div>
@@ -877,7 +936,6 @@ export default function Portfolio() {
         </section>
       </main>
 
-      {/* Project Case Study Modal */}
       {selectedProject && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
@@ -892,10 +950,13 @@ export default function Portfolio() {
           >
             <div className="flex items-start justify-between gap-4">
               <div>
-                <div className="font-mono text-xs text-emerald-400">
+                <div className="font-mono text-xs text-zinc-400">
                   {selectedProject.category} · {selectedProject.year}
                 </div>
-                <h3 id="project-modal-title" className="mt-1 text-2xl font-bold text-white">
+                <h3
+                  id="project-modal-title"
+                  className="mt-1 text-2xl font-bold text-white"
+                >
                   {selectedProject.title}
                 </h3>
               </div>
@@ -915,8 +976,8 @@ export default function Portfolio() {
             </p>
 
             <div className="mt-5">
-              <div className="font-mono text-xs uppercase text-zinc-400">
-                Key Engineering Highlights
+              <div className="font-mono text-xs text-zinc-400">
+                What&apos;s in it
               </div>
               <ul className="mt-2.5 space-y-2">
                 {selectedProject.highlights.map((item, idx) => (
@@ -935,7 +996,7 @@ export default function Portfolio() {
               {selectedProject.stack.map((tech) => (
                 <span
                   key={tech}
-                  className="rounded-md border border-zinc-800 bg-zinc-900 px-2.5 py-1 font-mono text-xs text-emerald-300"
+                  className="rounded-md border border-zinc-800 bg-zinc-900 px-2.5 py-1 font-mono text-xs text-zinc-200"
                 >
                   {tech}
                 </span>
@@ -950,19 +1011,17 @@ export default function Portfolio() {
                 className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-4 py-2 text-xs font-semibold text-zinc-950 hover:bg-emerald-400"
               >
                 <GitBranch className="h-4 w-4" />
-                <span>View on GitHub</span>
+                <span>Open on GitHub</span>
               </a>
             </div>
           </div>
         </div>
       )}
 
-      {/* Minimal Developer Footer */}
       <footer className="border-t border-zinc-800/80 bg-zinc-950/90 py-6">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 text-xs text-zinc-400 sm:flex-row sm:px-6">
           <div className="font-mono">
-            © {new Date().getFullYear()} {DEVELOPER_INFO.name} · Built with
-            React, Vite &amp; Tailwind CSS
+            © {new Date().getFullYear()} {DEVELOPER_INFO.name}
           </div>
           <div className="flex items-center gap-4 font-mono">
             <a
