@@ -17,6 +17,8 @@ import {
   Server,
   X,
   Send,
+  User,
+  Download,
 } from "lucide-react";
 
 const DEVELOPER_INFO = {
@@ -29,6 +31,9 @@ const DEVELOPER_INFO = {
   phoneDisplay: "069 887 2436",
   whatsappNumber: "27698872436",
   availability: "Available for freelance websites, web apps & custom software",
+  // Put your CV PDF in /public and set the path here (e.g. "/Samkelo-Mazibuko-CV.pdf").
+  // The "Download CV" button only appears once this is filled in.
+  cvUrl: "",
 };
 
 const PROJECTS = [
@@ -36,7 +41,7 @@ const PROJECTS = [
     id: "704-eatery-yard",
     title: "704 Eatery Yard",
     category: "Full-Stack Web App",
-    status: "Client Approved · Production",
+    status: "In Development",
     year: "2026",
     image: "/projects/704-eatery.jpg",
     liveUrl: "https://github.com/Samkelo-12/704-eatery-yard",
@@ -54,7 +59,7 @@ const PROJECTS = [
   {
     id: "educard12",
     title: "EduCard",
-    category: "Web Platform & Admin Portal",
+    category: "Mobile App & Admin Portal",
     status: "Active Development",
     year: "2026",
     image: "/projects/educard.png",
@@ -74,7 +79,7 @@ const PROJECTS = [
     id: "blade-and-co",
     title: "Blade & Co. Barbershop",
     category: "Business Website",
-    status: "Live on Netlify",
+    status: "In Development",
     year: "2026",
     image: "/projects/blade-and-co.png",
     liveUrl: "https://github.com/Samkelo-12",
@@ -142,6 +147,7 @@ function BinaryRainCanvas() {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const ctx = canvas.getContext("2d");
 
     let animationFrameId;
@@ -222,8 +228,6 @@ function ProjectThumbnail({ project }) {
     educard12: "from-cyan-950 via-zinc-900 to-emerald-950 text-cyan-400",
     "blade-and-co":
       "from-yellow-950 via-zinc-950 to-zinc-900 text-yellow-400",
-    "campus-maintenance":
-      "from-violet-950 via-zinc-900 to-indigo-950 text-violet-400",
   };
 
   if (!imgError && project.image) {
@@ -295,6 +299,21 @@ export default function Portfolio() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  // Close the project modal with Escape and lock page scroll while it is open
+  useEffect(() => {
+    if (!selectedProject) return;
+    const onKey = (e) => {
+      if (e.key === "Escape") setSelectedProject(null);
+    };
+    window.addEventListener("keydown", onKey);
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [selectedProject]);
+
   const scrollToSection = (id) => {
     setActiveSection(id);
     const element = document.getElementById(id);
@@ -303,21 +322,31 @@ export default function Portfolio() {
     }
   };
 
-  const handleCopy = (text, label) => {
-    navigator.clipboard.writeText(text);
-    setCopiedField(label);
-    setTimeout(() => setCopiedField(""), 2000);
+  const handleCopy = async (text, label) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedField(label);
+      setTimeout(() => setCopiedField(""), 2000);
+    } catch {
+      setCopiedField("");
+    }
   };
 
   const handleWhatsAppInquiry = (e) => {
     e.preventDefault();
-    const text = `Hi Samkelo! I visited your developer portfolio.%0A%0A*Name:* ${
-      contactForm.name || "Prospective Client"
-    }%0A*Project Type:* ${contactForm.projectType}%0A*Details:* ${
-      contactForm.message || "I would like to discuss a project."
-    }`;
+    const text = [
+      "Hi Samkelo! I visited your developer portfolio.",
+      "",
+      `*Name:* ${contactForm.name || "Prospective Client"}`,
+      `*Project Type:* ${contactForm.projectType}`,
+      `*Details:* ${
+        contactForm.message || "I would like to discuss a project."
+      }`,
+    ].join("\n");
     window.open(
-      `https://wa.me/${DEVELOPER_INFO.whatsappNumber}?text=${text}`,
+      `https://wa.me/${DEVELOPER_INFO.whatsappNumber}?text=${encodeURIComponent(
+        text
+      )}`,
       "_blank",
       "noopener,noreferrer"
     );
@@ -337,18 +366,18 @@ export default function Portfolio() {
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
           <button
             onClick={() => scrollToSection("overview")}
+            aria-label="Back to top"
             className="flex items-center gap-2.5 text-left group cursor-pointer"
           >
             <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-400 transition group-hover:border-emerald-400">
               <Terminal className="h-4 w-4" />
             </div>
             <div>
-              <div className="font-mono text-sm font-semibold tracking-tight text-zinc-100">
-                SamDev-Technologies
-                <span className="text-emerald-400">.dev</span>
+              <div className="hidden font-mono text-sm font-semibold tracking-tight text-zinc-100 sm:block">
+                {DEVELOPER_INFO.name}
               </div>
-              <div className="text-[11px] text-zinc-400 hidden sm:block">
-                Full-Stack Software Engineer
+              <div className="hidden text-[11px] text-zinc-400 sm:block">
+                {DEVELOPER_INFO.role}
               </div>
             </div>
           </button>
@@ -362,6 +391,8 @@ export default function Portfolio() {
                 <button
                   key={tab.id}
                   onClick={() => scrollToSection(tab.id)}
+                  aria-label={tab.label}
+                  aria-current={isActive ? "true" : undefined}
                   className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs sm:text-sm font-medium transition cursor-pointer ${
                     isActive
                       ? "bg-emerald-500 text-zinc-950 font-semibold shadow-sm"
@@ -369,7 +400,7 @@ export default function Portfolio() {
                   }`}
                 >
                   <Icon className="h-3.5 w-3.5" />
-                  <span>{tab.label}</span>
+                  <span className="hidden sm:inline">{tab.label}</span>
                 </button>
               );
             })}
@@ -393,7 +424,7 @@ export default function Portfolio() {
         {/* SECTION 1: OVERVIEW (With Dynamic Binary Code Background) */}
         <section
           id="overview"
-          className="relative scroll-mt-20 overflow-hidden border-b border-zinc-800/70"
+          className="relative scroll-mt-24 overflow-hidden border-b border-zinc-800/70"
         >
           <BinaryRainCanvas />
 
@@ -420,7 +451,7 @@ export default function Portfolio() {
               <p className="mt-6 max-w-2xl text-base leading-relaxed text-zinc-300 sm:text-lg">
                 Based in {DEVELOPER_INFO.location}, I engineer high-performance
                 web, mobile, and desktop software that turns real-world ideas
-                into production-ready products—from live restaurant ordering
+                into production-ready products—from restaurant ordering
                 systems and university portals to custom Windows tools, powered
                 by <span className="font-medium text-emerald-400">React</span>,{" "}
                 <span className="font-medium text-emerald-400">TypeScript</span>
@@ -473,7 +504,7 @@ export default function Portfolio() {
                   React, TypeScript &amp; Supabase
                 </div>
                 <p className="mt-1.5 text-sm text-zinc-400">
-                  Production web apps with real-time databases, authentication,
+                  Web apps with real-time databases, authentication,
                   and responsive Tailwind UIs.
                 </p>
               </div>
@@ -499,18 +530,16 @@ export default function Portfolio() {
                   GitHub + Netlify Pipelines
                 </div>
                 <p className="mt-1.5 text-sm text-zinc-400">
-                  Clean version control, custom domains, SSL security, and
-                  automated production builds.
+                  Clean version control and automated builds that deploy straight from GitHub to Netlify.
                 </p>
               </div>
             </div>
           </div>
         </section>
-
         {/* SECTION 2: FEATURED PROJECTS SHOWCASE */}
         <section
           id="projects"
-          className="scroll-mt-20 border-b border-zinc-800/70"
+          className="scroll-mt-24 border-b border-zinc-800/70"
         >
           <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
             <div className="mx-auto max-w-2xl text-center">
@@ -556,10 +585,18 @@ export default function Portfolio() {
                       </div>
 
                       <div className="mt-5 flex items-center justify-between border-t border-zinc-800/70 pt-3.5 text-xs">
-                        <span className="inline-flex items-center gap-1 font-medium text-emerald-400 group-hover:text-emerald-300">
+                        <button
+                          type="button"
+                          aria-label={`View details for ${project.title}`}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setSelectedProject(project);
+                          }}
+                          className="inline-flex items-center gap-1 font-medium text-emerald-400 hover:text-emerald-300 group-hover:text-emerald-300 cursor-pointer"
+                        >
                           <span>View Details</span>
                           <ChevronRight className="h-3.5 w-3.5" />
-                        </span>
+                        </button>
 
                         <a
                           href={project.repoUrl}
@@ -583,7 +620,7 @@ export default function Portfolio() {
         {/* SECTION 3: TECH STACK */}
         <section
           id="stack"
-          className="scroll-mt-20 border-b border-zinc-800/70"
+          className="scroll-mt-24 border-b border-zinc-800/70"
         >
           <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
             <div className="border-b border-zinc-800 pb-6">
@@ -639,7 +676,7 @@ export default function Portfolio() {
         </section>
 
         {/* SECTION 4: CONTACT */}
-        <section id="contact" className="scroll-mt-20">
+        <section id="contact" className="scroll-mt-24">
           <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
             <div className="border-b border-zinc-800 pb-6">
               <div className="font-mono text-xs uppercase tracking-wider text-emerald-400">
@@ -667,7 +704,7 @@ export default function Portfolio() {
                       </span>
                     </div>
                     <button
-                      onClick={() => handleCopy("0698872436", "phone")}
+                      onClick={() => handleCopy(DEVELOPER_INFO.phoneDisplay.replace(/\s/g, ""), "phone")}
                       className="inline-flex items-center gap-1 rounded-md border border-zinc-700 bg-zinc-950 px-2 py-1 font-mono text-[11px] text-zinc-300 hover:border-emerald-500/50 cursor-pointer"
                     >
                       {copiedField === "phone" ? (
@@ -768,10 +805,11 @@ export default function Portfolio() {
                 </h3>
 
                 <div>
-                  <label className="block text-xs font-medium text-zinc-400 mb-1.5">
+                  <label htmlFor="contact-name" className="block text-xs font-medium text-zinc-400 mb-1.5">
                     Your Name or Business
                   </label>
                   <input
+                    id="contact-name"
                     type="text"
                     required
                     placeholder="e.g. Thabo · Local Cafe"
@@ -784,10 +822,11 @@ export default function Portfolio() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-zinc-400 mb-1.5">
+                  <label htmlFor="contact-type" className="block text-xs font-medium text-zinc-400 mb-1.5">
                     What do you need built?
                   </label>
                   <select
+                    id="contact-type"
                     value={contactForm.projectType}
                     onChange={(e) =>
                       setContactForm({
@@ -806,10 +845,11 @@ export default function Portfolio() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-zinc-400 mb-1.5">
+                  <label htmlFor="contact-message" className="block text-xs font-medium text-zinc-400 mb-1.5">
                     Project Details
                   </label>
                   <textarea
+                    id="contact-message"
                     rows={4}
                     required
                     placeholder="Tell me briefly about your goals, timeline, or features..."
@@ -844,6 +884,9 @@ export default function Portfolio() {
           onClick={() => setSelectedProject(null)}
         >
           <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="project-modal-title"
             className="w-full max-w-xl rounded-2xl border border-zinc-800 bg-zinc-950 p-6 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
@@ -852,11 +895,14 @@ export default function Portfolio() {
                 <div className="font-mono text-xs text-emerald-400">
                   {selectedProject.category} · {selectedProject.year}
                 </div>
-                <h3 className="mt-1 text-2xl font-bold text-white">
+                <h3 id="project-modal-title" className="mt-1 text-2xl font-bold text-white">
                   {selectedProject.title}
                 </h3>
               </div>
               <button
+                type="button"
+                aria-label="Close project details"
+                autoFocus
                 onClick={() => setSelectedProject(null)}
                 className="rounded-lg border border-zinc-800 p-1.5 text-zinc-400 hover:bg-zinc-900 hover:text-white cursor-pointer"
               >
